@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Hair | Valencia</title>
+<style>
+:root{--ink:#26231f;--muted:#77716a;--paper:#f5f1eb;--white:#fffdfa;--line:#e7dfd5;--accent:#765941}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif}
+.page{min-height:100vh;display:grid;grid-template-columns:1fr minmax(320px,470px) 1fr;gap:28px;align-items:center;padding:44px 5vw}
+.intro{grid-column:1;max-width:430px;justify-self:end}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:bold}
+h1{font-family:Georgia,serif;font-size:clamp(48px,6vw,78px);font-weight:400;line-height:.98;margin:20px 0}
+.intro p{font-size:15px;line-height:1.8;color:var(--muted);max-width:350px}.details{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;line-height:1.9;color:var(--muted)}.details strong{color:var(--ink)}
+.chat-card{grid-column:2;background:var(--white);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px #46332212;overflow:hidden;min-height:650px;display:flex;flex-direction:column}
+.chat-head{padding:24px 25px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:50%;background:#272522;color:#f5eee5;display:grid;place-items:center;font-family:Georgia,serif;font-size:21px}
+.brand{font-family:Georgia,serif;font-size:22px}.sub{font-size:11px;color:var(--muted);margin-top:3px}.status{margin-left:auto;font-size:11px;color:#57765c}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#6f9b72;margin-right:6px}
+.messages{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1;overflow:auto;min-height:360px;max-height:470px}.bubble{max-width:86%;padding:13px 15px;border-radius:15px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.bot{background:#f1ece5;align-self:flex-start;border-bottom-left-radius:5px}.user{background:#292723;color:white;align-self:flex-end;border-bottom-right-radius:5px}
+.typing{color:var(--muted);font-style:italic;font-size:12px;padding:0 24px 12px}.composer{padding:17px 18px 19px;border-top:1px solid var(--line)}.input-row{display:flex;gap:9px;align-items:end;background:#f7f4ef;border:1px solid var(--line);border-radius:14px;padding:8px}
+textarea{resize:none;flex:1;border:0;outline:0;background:transparent;font:inherit;font-size:13px;line-height:1.5;min-height:42px;max-height:110px;padding:10px;color:var(--ink)}
+button{border:0;border-radius:11px;background:var(--accent);color:white;padding:12px 16px;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.hint{text-align:center;font-size:10px;color:#999188;margin-top:11px}
+.foot{grid-column:3;justify-self:start;align-self:end;color:#9a9288;font-size:11px;letter-spacing:.12em;text-transform:uppercase;writing-mode:vertical-rl}
+@media(max-width:900px){.page{display:flex;flex-direction:column;align-items:stretch;padding:28px 16px}.intro{max-width:none}.intro p{max-width:560px}.details{margin-top:20px;padding-top:14px}.chat-card{min-height:600px}.foot{display:none}h1{font-size:52px}}
+</style></head>
+<body><main class="page">
+<section class="intro"><div class="eyebrow">Peluquería · Valencia</div><h1>Tu estilo,<br>en buenas manos.</h1><p>En Studio Hair cuidamos cada detalle para que encuentres el estilo que mejor va contigo. Pregúntanos por nuestros servicios, precios y horarios.</p>
+<div class="details"><strong>Horario</strong><br>Lunes a viernes · 9:30–19:30<br>Sábado · 9:00–14:00<br>Domingo · Cerrado</div></section>
+<section class="chat-card" aria-label="Chat de Studio Hair"><header class="chat-head"><div class="mark">S</div><div><div class="brand">Studio Hair</div><div class="sub">Asistente virtual · Valencia</div></div><div class="status">En línea</div></header>
+<div class="messages" id="messages"><div class="bubble bot">¡Hola! Bienvenido/a a Studio Hair. ¿En qué puedo ayudarte?</div></div><div class="typing" id="typing" hidden>Studio Hair está escribiendo…</div>
+<form class="composer" id="chatForm"><div class="input-row"><textarea id="message" rows="1" maxlength="1000" placeholder="Escribe tu mensaje…" aria-label="Escribe tu mensaje"></textarea><button id="send" type="submit">Enviar</button></div><div class="hint">Asistente virtual de Studio Hair</div></form></section><div class="foot">Studio Hair · Valencia</div>
+</main>
+<script>
+const PROXY="/.netlify/functions/chat", conversationId="web-"+Math.random().toString(36).slice(2,10);
+const messages=document.getElementById("messages"),form=document.getElementById("chatForm"),input=document.getElementById("message"),send=document.getElementById("send"),typing=document.getElementById("typing");
+function bubble(text,who){const el=document.createElement("div");el.className="bubble "+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,110)+"px"});
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+form.addEventListener("submit",async e=>{e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;bubble(message,"user");input.value="";input.style.height="42px";send.disabled=true;typing.hidden=false;
+try{const r=await fetch(PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nombre:"Cliente web",mensaje:message,conversation_id:conversationId})});const d=await r.json();if(!r.ok)throw Error();bubble(d.reply||"No he recibido una respuesta legible. Inténtalo de nuevo.","bot")}
+catch(_){bubble("No hemos podido conectar con el asistente en este momento. Inténtalo de nuevo más tarde.","bot")}
+finally{typing.hidden=true;send.disabled=false;input.focus()}});
+</script></body></html>

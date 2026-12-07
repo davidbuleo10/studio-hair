@@ -1,0 +1,13 @@
+STUDIO HAIR — DEMO WEB
+
+Contiene:
+- index.html: página y chat.
+- netlify/functions/chat.js: conexión segura intermedia con Make.
+- netlify.toml: configuración de Netlify.
+
+Siguientes pasos:
+1. Publicar esta carpeta en Netlify.
+2. Configurar en Netlify la variable de entorno MAKE_WEBHOOK_URL con la URL privada del webhook de Make.
+3. Volver a desplegar y probar el chat.
+
+No compartas públicamente la URL del webhook de Make.
